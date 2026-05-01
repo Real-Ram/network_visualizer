@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Topology Visualizer</title>
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <style type="text/css">
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f4f4f9; }
+        #mynetwork {
+            width: 800px;
+            height: 600px;
+            border: 2px solid #ccc;
+            background-color: white;
+            margin: 0 auto;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h2 { color: #333; }
+    </style>
+</head>
+<body>
+
+    <h2>Dynamic Network Topology</h2>
+    <div id="mynetwork"></div>
+
+    <script type="text/javascript">
+        let nodes = new vis.DataSet();
+        let edges = new vis.DataSet();
+
+        let container = document.getElementById('mynetwork');
+        let graphData = { nodes: nodes, edges: edges };
+        let options = {
+            physics: { stabilization: true, barnesHut: { springLength: 200 } }
+        };
+        
+        // Initialize the graph
+        new vis.Network(container, graphData, options);
+
+        function fetchTopology() {
+            fetch('http://127.0.0.1:8000/api/topology')
+                .then(response => response.json())
+                .then(data => {
+                    // Update Nodes
+                    let updatedNodes = data.nodes.map(node => {
+                        let nodeColor = node.status === 'down' ? '#ff4d4d' : '#4d94ff';
+                        return {
+                            id: node.id,
+                            label: node.id + '\n(' + node.status + ')',
+                            shape: 'box',
+                            color: { background: nodeColor, border: '#333' },
+                            font: { color: 'white', face: 'Arial' }
+                        };
+                    });
+                    nodes.update(updatedNodes); // This cleanly updates existing nodes without redrawing everything
+
+                    // Update Edges
+                    let updatedEdges = data.links.map(link => {
+                        return {
+                            id: link.source + '-' + link.target, // Unique ID for updating
+                            from: link.source,
+                            to: link.target,
+                            label: link.interface,
+                            font: { align: 'middle' },
+                            color: { color: '#888' },
+                            length: 200
+                        };
+                    });
+                    edges.update(updatedEdges);
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        }
+
+        // Fetch data immediately, then poll every 3 seconds
+        fetchTopology();
+        setInterval(fetchTopology, 3000);
+    </script>
+</body>
+</html>

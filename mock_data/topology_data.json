@@ -1,0 +1,46 @@
+{
+    "nodes": [
+        {
+            "id": "Spine-1",
+            "group": "spine",
+            "status": "up"
+        },
+        {
+            "id": "Spine-2",
+            "group": "spine",
+            "status": "down"
+        },
+        {
+            "id": "Leaf-1",
+            "group": "leaf",
+            "status": "down"
+        },
+        {
+            "id": "Leaf-2",
+            "group": "leaf",
+            "status": "up"
+        }
+    ],
+    "links": [
+        {
+            "source": "Leaf-1",
+            "target": "Spine-1",
+            "interface": "Eth1/1"
+        },
+        {
+            "source": "Leaf-1",
+            "target": "Spine-2",
+            "interface": "Eth1/2"
+        },
+        {
+            "source": "Leaf-2",
+            "target": "Spine-1",
+            "interface": "Eth1/1"
+        },
+        {
+            "source": "Leaf-2",
+            "target": "Spine-2",
+            "interface": "Eth1/2"
+        }
+    ]
+}
